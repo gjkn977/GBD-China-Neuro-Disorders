@@ -1,0 +1,86 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the manuscript below."
+type: software
+title: "Analysis code for: Burden of neurological disorders in China, 1990–2023, with projections to 2050"
+abstract: >-
+  R implementation of the statistical analyses (Das Gupta decomposition,
+  EAPC estimation, proportional-change projection, metabolic counterfactual
+  scenarios, sensitivity analyses, and BAPC cross-validation) accompanying
+  the manuscript on the China-level burden of neurological disorders using
+  Global Burden of Disease (GBD) 2023 estimates.
+authors:
+  - family-names: Wang
+    given-names: Shaoping
+    affiliation: "Shanghai Tenth People's Hospital, School of Medicine, Tongji University"
+    email: 1752817@tongji.edu.cn
+  - family-names: Gao
+    given-names: Dingwei
+    affiliation: "Shanghai Tenth People's Hospital, Tongji University; Chongqing People's Hospital, Chongqing University"
+    email: m18788088121@163.com
+  - family-names: Li
+    given-names: Jie
+    affiliation: "Shanghai Tenth People's Hospital, School of Medicine, Tongji University"
+    email: 2432746@tongji.edu.cn
+  - family-names: Feng
+    given-names: Weiming
+    affiliation: "Shanghai Tenth People's Hospital, School of Medicine, Tongji University"
+    email: 2411111@tongji.edu.cn
+  - family-names: Zhang
+    given-names: Mengyu
+    affiliation: "Shanghai Public Health Clinical Center, Fudan University"
+    email: 2233315@tongji.edu.cn
+  - family-names: Wu
+    given-names: Bing
+    affiliation: "Shanghai Tenth People's Hospital, School of Medicine, Tongji University"
+    email: wubing-wb@qq.com
+  - family-names: Lu
+    given-names: Guanghua
+    affiliation: "Chongqing People's Hospital, Chongqing University"
+    email: Dr.lu@cqu.edu.cn
+  - family-names: Cai
+    given-names: Haidong
+    affiliation: "Shanghai Tenth People's Hospital, School of Medicine, Tongji University"
+    email: caihdong@163.com
+  - family-names: Lv
+    given-names: Zhongwei
+    affiliation: "Shanghai Tenth People's Hospital, School of Medicine, Tongji University; Shanghai Public Health Clinical Center, Fudan University"
+    email: lvzwjs2020@163.com
+version: "1.0"
+date-released: "2026-06-22"
+license: MIT
+keywords:
+  - Global Burden of Disease
+  - GBD 2023
+  - neurological disorders
+  - Alzheimer's disease
+  - Parkinson's disease
+  - China
+  - Das Gupta decomposition
+  - EAPC
+  - BAPC
+  - metabolic risk factors
+preferred-citation:
+  type: article
+  title: "Burden of neurological disorders in China, 1990–2023, with projections to 2050: a systematic analysis for the Global Burden of Disease Study 2023"
+  authors:
+    - family-names: Wang
+      given-names: Shaoping
+    - family-names: Gao
+      given-names: Dingwei
+    - family-names: Li
+      given-names: Jie
+    - family-names: Feng
+      given-names: Weiming
+    - family-names: Zhang
+      given-names: Mengyu
+    - family-names: Wu
+      given-names: Bing
+    - family-names: Lu
+      given-names: Guanghua
+    - family-names: Cai
+      given-names: Haidong
+    - family-names: Lv
+      given-names: Zhongwei
+  journal: "Alzheimer's Research & Therapy"
+  year: 2026
+  notes: "In submission. DOI will be added at acceptance."
