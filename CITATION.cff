@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the manuscript below."
 type: software
-title: "Analysis code for: Burden of neurological disorders in China, 1990–2023, with projections to 2050"
+title: "Analysis code for: Projecting and averting China's neurological-disorder burden to 2050 (counterfactual scenarios from GBD 2023)"
 abstract: >-
   R implementation of the statistical analyses (Das Gupta decomposition,
   EAPC estimation, proportional-change projection, metabolic counterfactual
@@ -61,7 +61,7 @@ keywords:
   - metabolic risk factors
 preferred-citation:
   type: article
-  title: "Burden of neurological disorders in China, 1990–2023, with projections to 2050: a systematic analysis for the Global Burden of Disease Study 2023"
+  title: "Projecting and averting China's neurological-disorder burden to 2050: a counterfactual scenario analysis of metabolic risk control from GBD 2023"
   authors:
     - family-names: Wang
       given-names: Shaoping
@@ -81,6 +81,5 @@ preferred-citation:
       given-names: Haidong
     - family-names: Lv
       given-names: Zhongwei
-  journal: "Alzheimer's Research & Therapy"
   year: 2026
-  notes: "In submission. DOI will be added at acceptance."
+  notes: "Manuscript in submission. Journal and DOI will be added at acceptance."

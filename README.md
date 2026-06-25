@@ -2,8 +2,8 @@
 
 This repository hosts the complete **R implementation** of the statistical analyses for the manuscript:
 
-> **Burden of neurological disorders in China, 1990–2023, with projections to 2050: a systematic analysis for the Global Burden of Disease Study 2023.**
-> *Wang S, Gao D, Li J, et al.* Submitted to *Alzheimer's Research & Therapy* (2026).
+> **Projecting and averting China's neurological-disorder burden to 2050: a counterfactual scenario analysis of metabolic risk control from GBD 2023.**
+> *Wang S, Gao D, Li J, et al.* Manuscript in submission (2026).
 
 The scripts here reproduce every quantitative result reported in the main text, tables, and supplementary methods, starting from publicly available GBD 2023 inputs.
 
@@ -92,9 +92,9 @@ All deterministic numerical results are bit-for-bit reproducible. Monte Carlo qu
 If you use this code, please cite the manuscript:
 
 > Wang S, Gao D, Li J, Feng W, Zhang M, Wu B, Lu G, Cai H, Lv Z.
-> Burden of neurological disorders in China, 1990–2023, with projections to 2050:
-> a systematic analysis for the Global Burden of Disease Study 2023.
-> *Alzheimer's Research & Therapy*. 2026 (in submission). DOI: [to be added at acceptance].
+> Projecting and averting China's neurological-disorder burden to 2050:
+> a counterfactual scenario analysis of metabolic risk control from GBD 2023.
+> 2026 (manuscript in submission). DOI: [to be added at acceptance].
 
 A permanent code archive with a Zenodo DOI will be issued at acceptance and added here.
 
