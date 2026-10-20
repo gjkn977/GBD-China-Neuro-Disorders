@@ -83,7 +83,7 @@ GBD 2023 data are available through the [GBD Results Tool](https://vizhub.health
 
 ## Citation and licence
 
-Citation metadata are provided in `CITATION.cff`. The current local version is the manuscript submission snapshot `submission-2026-10-20`, supplied as Supplementary Code with a file-level SHA-256 manifest. This identifier is not a public Git tag or a Zenodo DOI. The public repository's earlier `v1.0` release does not identify the current projection/threshold/start-year/cumulative implementation. Journal, public release tag and permanent archive details should be added only after they exist. Code is distributed under the MIT License.
+Citation metadata are provided in `CITATION.cff`. The manuscript submission snapshot is published as [submission-2026-10-20](https://github.com/gjkn977/GBD-China-Neuro-Disorders/releases/tag/submission-2026-10-20), at code commit `72803b8a1c49046ac54b9a16ce8a446201198f05`. The release asset `Supplementary_Code.zip` is the same snapshot supplied with the manuscript, including a file-level SHA-256 manifest. The tag preserves the source as prepared before publication; this default-branch README records the published release without changing that source or the release asset. The earlier `v1.0` tag is retained as historical provenance. No Zenodo DOI has been assigned. Code is distributed under the MIT License.
 
 ## Contact
 
