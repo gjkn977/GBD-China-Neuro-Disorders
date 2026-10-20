@@ -9,7 +9,7 @@
 #
 # Inputs:
 #   model_inputs_bapc.csv  cause × age × sex × measure × year × cases × pop
-#   age_stand.csv          GBD 2014 world standard population
+#   age_stand.csv          Updated GBD world standard (data/standard)
 # Output:
 #   分析结果/validation_results.csv
 # ------------------------------------------------------------------------
@@ -23,18 +23,8 @@ suppressPackageStartupMessages({
 
 proj_root <- normalizePath(getwd())
 
-cand_bapc <- c(
-  file.path(proj_root, "claude-GBD数据挖掘/_archive_intermediate/csv_outputs/model_inputs_bapc.csv"),
-  file.path(proj_root, "神经退行性改变/GBD 2023- China Neurological disorders/GBD 2023- China Neurological disorders/Demo/model_inputs_bapc.csv"),
-  file.path(proj_root, "补充数据/model_inputs_bapc.csv")
-)
-cand_std <- c(
-  file.path(proj_root, "神经退行性改变/GBD 2023- China Neurological disorders/GBD 2023- China Neurological disorders/补充数据/age_stand.csv"),
-  file.path(proj_root, "神经退行性改变/GBD 2023- China Neurological disorders/GBD 2023- China Neurological disorders/Demo/age_stand.csv"),
-  file.path(proj_root, "补充数据/age_stand.csv")
-)
-input_bapc <- cand_bapc[file.exists(cand_bapc)][1]
-input_std  <- cand_std[file.exists(cand_std)][1]
+input_bapc <- Sys.getenv("GBD_METHOD3_BAPC_INPUT",file.path(proj_root,"data/derived/model_inputs_bapc_method3.csv"))
+input_std <- Sys.getenv("GBD_METHOD3_STD_INPUT",file.path(proj_root,"data/derived/age_stand.csv"))
 if (is.na(input_bapc)) stop("model_inputs_bapc.csv not found")
 if (is.na(input_std))  stop("age_stand.csv not found")
 
@@ -113,7 +103,7 @@ for (cs in sort(unique(d$cause))) {
   }
 }
 
-out_dir <- file.path(proj_root, "分析结果")
+out_dir <- Sys.getenv("GBD_VALIDATION_OUTPUT",file.path(proj_root,"results/validation"))
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 write.csv(do.call(rbind, results),
           file.path(out_dir, "validation_results.csv"),

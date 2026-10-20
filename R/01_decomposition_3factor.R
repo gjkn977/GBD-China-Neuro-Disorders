@@ -5,11 +5,14 @@
 # additive drivers: population growth, population ageing, and age-specific
 # (epidemiological) rate change. Uses 20 five-year age groups (<5 → 95+).
 #
-# Decomposition (N = P * sum_a s_a r_a; symmetric two-step Das Gupta):
+# Decomposition (B = P * sum_a s_a q_a; symmetric two-step Das Gupta):
+#   B is a burden count, P is population, s_a is the age-group population
+#   share, and q_a is the per-person age-specific rate. If the source rate
+#   r_a is reported per 100,000, q_a = r_a / 100,000.
 #   growth = (P1 - P0) * mean(Q0, Q1)
-#   ageing = mean(P0, P1) * sum_a mean(r0, r1) * (s1 - s0)
-#   epi    = mean(P0, P1) * sum_a mean(s0, s1) * (r1 - r0)
-# Closure: growth + ageing + epi = N1 - N0 (to machine precision).
+#   ageing = mean(P0, P1) * sum_a mean(q0, q1) * (s1 - s0)
+#   epi    = mean(P0, P1) * sum_a mean(s0, s1) * (q1 - q0)
+# Closure: growth + ageing + epi = B1 - B0 (to machine precision).
 #
 # Inputs (under 补充数据/):
 #   IHME-GBD_2023_DATA-*.csv  (cause × age × sex × measure × year × val)
@@ -77,16 +80,16 @@ decompose <- function(cause, measure) {
   }, numeric(1))
   P0 <- sum(pop0); P1 <- sum(pop1)
   s0 <- pop0 / P0; s1 <- pop1 / P1
-  r0 <- ifelse(pop0 > 0, cnt0 / pop0, 0)
-  r1 <- ifelse(pop1 > 0, cnt1 / pop1, 0)
-  Q0 <- sum(s0 * r0); Q1 <- sum(s1 * r1)
-  N0 <- sum(cnt0); N1 <- sum(cnt1)
+  q0 <- ifelse(pop0 > 0, cnt0 / pop0, 0)
+  q1 <- ifelse(pop1 > 0, cnt1 / pop1, 0)
+  Q0 <- sum(s0 * q0); Q1 <- sum(s1 * q1)
+  B0 <- sum(cnt0); B1 <- sum(cnt1)
   growth <- (Q0 + Q1) / 2 * (P1 - P0)
-  ageing <- (P0 + P1) / 2 * sum((r0 + r1) / 2 * (s1 - s0))
-  epi    <- (P0 + P1) / 2 * sum((s0 + s1) / 2 * (r1 - r0))
-  list(cause = cause, measure = measure, N0 = N0, N1 = N1, dN = N1 - N0,
+  ageing <- (P0 + P1) / 2 * sum((q0 + q1) / 2 * (s1 - s0))
+  epi    <- (P0 + P1) / 2 * sum((s0 + s1) / 2 * (q1 - q0))
+  list(cause = cause, measure = measure, B0 = B0, B1 = B1, dB = B1 - B0,
        growth = growth, ageing = ageing, epi = epi,
-       check = growth + ageing + epi - (N1 - N0))
+       check = growth + ageing + epi - (B1 - B0))
 }
 
 results <- list()
@@ -106,23 +109,23 @@ lines <- character()
 lines[1] <- sprintf("%-42s %-8s %12s %12s %12s %8s %8s %8s",
                     "Cause", "Measure", "1990", "2023", "delta", "Grw%", "Age%", "Epi%")
 for (r in results) {
-  dN <- r$dN
-  pct <- function(x) if (abs(dN) > 0) sprintf("%6.1f", 100 * x / dN) else "    NA"
+  dB <- r$dB
+  pct <- function(x) if (abs(dB) > 0) sprintf("%6.1f", 100 * x / dB) else "    NA"
   lines[length(lines) + 1L] <- sprintf(
     "%-42s %-8s %10.2fM %10.2fM %10.2fM %8s %8s %8s",
     substr(r$cause, 1, 42), short[r$measure],
-    r$N0 / 1e6, r$N1 / 1e6, dN / 1e6,
+    r$B0 / 1e6, r$B1 / 1e6, dB / 1e6,
     pct(r$growth), pct(r$ageing), pct(r$epi))
 }
 writeLines(lines, file.path(out_dir, "decomposition_results.txt"), useBytes = TRUE)
 
 df <- do.call(rbind, lapply(results, function(r) {
-  dN <- r$dN
-  pct <- function(x) if (abs(dN) > 0) sprintf("%.2f", 100 * x / dN) else NA_character_
+  dB <- r$dB
+  pct <- function(x) if (abs(dB) > 0) sprintf("%.2f", 100 * x / dB) else NA_character_
   data.frame(
     cause = r$cause, measure = r$measure,
-    N_1990 = sprintf("%.1f", r$N0), N_2023 = sprintf("%.1f", r$N1),
-    abs_change = sprintf("%.1f", dN),
+    B_1990 = sprintf("%.1f", r$B0), B_2023 = sprintf("%.1f", r$B1),
+    abs_change = sprintf("%.1f", dB),
     growth_effect = sprintf("%.1f", r$growth),
     ageing_effect = sprintf("%.1f", r$ageing),
     epi_effect    = sprintf("%.1f", r$epi),

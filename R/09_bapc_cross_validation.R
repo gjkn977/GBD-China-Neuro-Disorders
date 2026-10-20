@@ -36,22 +36,15 @@
 #   Rscript 分析脚本/R/09_bapc_cross_validation.R
 # ========================================================================
 
+extra_lib <- Sys.getenv("BAPC_LIBRARY", "")
+if (nzchar(extra_lib)) .libPaths(c(extra_lib, .libPaths()))
 suppressMessages(library(BAPC))
 INLA::inla.setOption(inla.mode = "classic", num.threads = "1:1")
 
 proj_root <- normalizePath(getwd())
 
-# Locate BAPC input directory (cause × sex CSVs)
-cand_input <- c(
-  file.path(proj_root, "claude-GBD数据挖掘/_archive_intermediate/model_inputs/bapc"),
-  file.path(proj_root, "claude-GBD数据挖掘/model_inputs/bapc"),
-  file.path(proj_root, "model_inputs/bapc")
-)
-input_dir <- cand_input[dir.exists(cand_input)][1]
-if (is.na(input_dir)) {
-  stop("BAPC input directory not found in candidates:\n  - ",
-       paste(cand_input, collapse = "\n  - "))
-}
+input_dir <- Sys.getenv("BAPC_INPUT_DIR", file.path(proj_root, "data/derived/bapc"))
+if (!dir.exists(input_dir)) stop("Run python scripts/build_bapc_inputs.py first: ", input_dir)
 cat("[input] BAPC inputs =", input_dir, "\n")
 
 setwd(tempdir())   # INLA writes scratch files under cwd
@@ -67,7 +60,7 @@ model_tag <- if (period_include) {
   "age_only"
 }
 
-out_dir <- file.path(proj_root, "分析结果")
+out_dir <- Sys.getenv("BAPC_OUTPUT_DIR", file.path(proj_root, "results/bapc"))
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 out_path <- file.path(out_dir, sprintf("bapc_prevalence_%d_%s.csv",
                                        2023L + npred, model_tag))
@@ -118,6 +111,7 @@ summarise_fit <- function(fit, pop, cause, sex) {
 
 fit_one <- function(cause, sex, stdweight) {
   pop <- read_df(file.path(input_dir, sprintf("pop_%s.csv", sex)))
+  pop <- pop[as.integer(rownames(pop)) <= 2023L + npred, , drop = FALSE]
   cases <- make_cases(cause, sex, pop)
   apc <- APCList(cases, pop, gf = 5)
 
@@ -171,5 +165,6 @@ all_results <- do.call(rbind, results)
 if (is.null(all_results)) {
   stop("No BAPC models completed successfully.")
 }
+stopifnot(nrow(all_results) == 2L * length(sexes) * (34L + npred))
 write.csv(all_results, out_path, row.names = FALSE)
 cat("Wrote", out_path, "rows", nrow(all_results), "period_u", period_u, "\n")

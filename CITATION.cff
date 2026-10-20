@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the manuscript below."
 type: software
-title: "Analysis code for: Projecting and averting China's neurological-disorder burden to 2050 (counterfactual scenarios from GBD 2023)"
+title: "Analysis code for neurological-disorder burden in China, 1990–2023, with ADOD and PD projections to 2050"
 abstract: >-
   R implementation of the statistical analyses (Das Gupta decomposition,
   EAPC estimation, proportional-change projection, metabolic counterfactual
@@ -15,7 +15,7 @@ authors:
     email: 1752817@tongji.edu.cn
   - family-names: Gao
     given-names: Dingwei
-    affiliation: "Shanghai Tenth People's Hospital, Tongji University; Chongqing People's Hospital, Chongqing University"
+    affiliation: "Shanghai Tenth People's Hospital, Tongji University; Chongqing General Hospital, Chongqing University"
     email: m18788088121@163.com
   - family-names: Li
     given-names: Jie
@@ -35,7 +35,7 @@ authors:
     email: wubing-wb@qq.com
   - family-names: Lu
     given-names: Guanghua
-    affiliation: "Chongqing People's Hospital, Chongqing University"
+    affiliation: "Chongqing General Hospital, Chongqing University"
     email: Dr.lu@cqu.edu.cn
   - family-names: Cai
     given-names: Haidong
@@ -45,8 +45,7 @@ authors:
     given-names: Zhongwei
     affiliation: "Shanghai Tenth People's Hospital, School of Medicine, Tongji University; Shanghai Public Health Clinical Center, Fudan University"
     email: lvzwjs2020@163.com
-version: "1.0"
-date-released: "2026-06-22"
+version: "submission-2026-10-20"
 license: MIT
 keywords:
   - Global Burden of Disease
@@ -61,7 +60,7 @@ keywords:
   - metabolic risk factors
 preferred-citation:
   type: article
-  title: "Projecting and averting China's neurological-disorder burden to 2050: a counterfactual scenario analysis of metabolic risk control from GBD 2023"
+  title: "Burden of neurological disorders in China, 1990–2023, with projections of Alzheimer's disease and other dementias and Parkinson's disease to 2050: a secondary analysis of the Global Burden of Disease Study 2023"
   authors:
     - family-names: Wang
       given-names: Shaoping

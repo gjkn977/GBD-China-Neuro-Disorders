@@ -51,3 +51,11 @@ Thumbs.db
 # Internal communication (not for public repo)
 GITHUB_UPLOAD_INSTRUCTIONS.md
 manuscript_data_code_availability_draft.md
+
+# Explicit Method 3 builder/run directories (source data stay local)
+data/raw/
+data/derived/
+results/
+model_inputs_bapc_method3.csv
+__pycache__/
+*.pyc

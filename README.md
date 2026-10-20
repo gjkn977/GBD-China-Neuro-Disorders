@@ -1,38 +1,29 @@
-# Analysis code — GBD 2023 Neurological Disorders in China (1990–2023, projections to 2050)
+# Analysis code for neurological-disorder burden in China
 
-This repository hosts the complete **R implementation** of the statistical analyses for the manuscript:
+This repository is the public-facing code snapshot for the manuscript:
 
-> **Projecting and averting China's neurological-disorder burden to 2050: a counterfactual scenario analysis of metabolic risk control from GBD 2023.**
-> *Wang S, Gao D, Li J, et al.* Manuscript in submission (2026).
+> **Burden of neurological disorders in China, 1990–2023, with projections of Alzheimer's disease and other dementias and Parkinson's disease to 2050: a secondary analysis of the Global Burden of Disease Study 2023**
+>
+> Wang S, Gao D, Li J, et al. (2026). Manuscript prepared for submission; the target journal has not yet been fixed.
 
-The scripts here reproduce every quantitative result reported in the main text, tables, and supplementary methods, starting from publicly available GBD 2023 inputs.
+The repository contains R scripts for the principal decomposition, trend, projection, scenario, sensitivity, and validation analyses. Source GBD and UN population files are not redistributed; see `DATA_ACCESS.md`. The two definitions most liable to misinterpretation—the units in the historical decomposition and the reference point for the 10%/20% PAF scenarios—are stated explicitly in `ANALYSIS_DEFINITIONS.md`.
 
-The figure-generation code (Python + matplotlib) is **not included** in this release: figures are deterministic visualisations of the CSV outputs produced by the scripts below, and the underlying numerical analyses are language-portable.
+## Quick start
 
----
+Requirements:
 
-## 1. Quick start
+- R 4.6.0 or a compatible recent release;
+- CRAN packages `dplyr`, `tidyr`, `ggplot2`, `ggtext`, and `data.table`;
+- `INLA` and `BAPC` only for the Bayesian point-estimate cross-check;
+- Python with pandas, numpy and openpyxl for input reconstruction and baseline diagnostics.
 
-**Requirements**
-- R 4.6.0 or newer
-- CRAN packages: `dplyr`, `tidyr`, `ggplot2`, `ggtext`, `data.table`
-- For the BAPC cross-validation only: `INLA` (from <https://www.r-inla.org>) and `BAPC` (from R-Forge)
+For the authoritative current main projection/scenario chain, rebuild inputs with `scripts/build_inputs.py` as described in `DATA_ACCESS.md`, then run scripts 04 and 05 from the repository root. Script 05 includes modules 5.1–5.4: prospective decomposition, draw-specific thresholds, later-start/equal-target comparisons and paired cumulative differences. All controlled PAF paths use the same-age/year/draw natural envelope. Numerical models and random seeds were retained from the manuscript pipeline.
 
-**Install (one-time)**
-```r
-install.packages(c("dplyr", "tidyr", "ggplot2", "ggtext", "data.table"))
-# Optional, only for 09_bapc_cross_validation.R:
-install.packages("INLA",
-  repos = c(getOption("repos"),
-            INLA = "https://inla.r-inla-download.org/R/stable"),
-  dep = TRUE)
-install.packages("BAPC", repos = "http://R-Forge.R-project.org")
-```
+Scripts 08 and 09 now use explicitly constructed current inputs; their validation and 2035 both-sex cross-check were rerun after updating the world-standard weights. See DATA_ACCESS.md for the input builder and horizon/prior configuration. Other ancillary scripts are not replacements for the current threshold/Figure 8 pipeline and were not all rerun in this scoped verification:
 
-**Run** (every script is launched from the project root and is fully self-contained):
 ```sh
 Rscript R/01_decomposition_3factor.R
-Rscript R/02_decomposition_4factor.R
+Rscript R/02_decomposition_4factor_exact_shapley.R
 Rscript R/03_eapc.R
 Rscript R/04_proportional_change_projection.R
 Rscript R/05_scenario_metabolic_counterfactual.R
@@ -41,80 +32,69 @@ Rscript R/07_sensitivity_paf_cap.R
 Rscript R/08_validation_rmse.R
 Rscript R/09_bapc_cross_validation.R
 ```
-Scripts 01–08 complete in a few seconds each on a modern laptop; 09 takes 3–10 minutes per cause–sex (INLA).
 
----
+## Definitions that must remain aligned with the manuscript
 
-## 2. Data inputs
+### Historical decomposition
 
-The scripts read from a small number of derived input tables that join the public IHME GBD 2023 burden, population, and risk-factor downloads. **These inputs are not redistributed in this repository** in order to comply with the IHME free-data user agreement.
+The count identity is
 
-Please follow **`DATA_ACCESS.md`** for step-by-step instructions on:
-- Which GBD/UN files to download from <https://vizhub.healthdata.org/gbd-results/>, <https://ghdx.healthdata.org/gbd-2023>, and <https://population.un.org/wpp/>
-- The expected project-directory layout
-- How to obtain the two short derived intermediate tables (`model_inputs_bapc.csv`, `model_inputs_scenario_ADOD_metabolic.csv`) from the corresponding author on request
+`B_t = P_t × sum_a(s_a,t × q_a,t)`,
 
----
+where `q_a,t` is a per-person age-specific rate. If a source rate is reported per 100,000, it is divided by 100,000 before multiplication by population. The implementation in `R/01_decomposition_3factor.R` obtains `q_a,t` directly as age-specific count divided by age-specific population.
 
-## 3. File inventory and mapping to the manuscript
+### 10% and 20% PAF scenarios
 
-| # | Script | Analysis | Output | Manuscript section |
-|---|--------|----------|--------|--------------------|
-| 01 | `R/01_decomposition_3factor.R` | Three-factor Das Gupta decomposition (population growth, ageing, age-specific rate change) for seven causes × four measures, 1990 → 2023 | `decomposition_results.csv/.txt` | **Figure 3, Table S2; Results §3.1; Supp Methods §3.1** |
-| 02 | `R/02_decomposition_4factor.R` | Four-component Das Gupta decomposition (growth, ageing, risk-deleted rate, risk-factor exposure) for the nine-risk GBD hierarchy; produces normalised 100% stacked output and Figure 5 | `Figure5_Metabolic4way_v2.{pdf,png}` | **Figure 5; Results §3.2; Supp Methods §3.2** |
-| 03 | `R/03_eapc.R` | Estimated annual percentage change (EAPC) from log-linear regression of annual ASR / PAF (1990–2023, n = 34), with 95% CI from the t-distribution | `eapc_results.csv/.txt` | **Results §3.3 (Air pollution PAF EAPC −0.32; FPG PAF EAPC +0.52; etc.); Supp Methods §3.3** |
-| 04 | `R/04_proportional_change_projection.R` | Per-age log-linear extrapolation of cause-specific rates 2024–2050, anchored at 2023 observed rates, with Monte Carlo (1000 draws) 95% uncertainty intervals | `projection_results_R.csv` | **Figure 6, Table S2; Results §4; Supp Methods §4** |
-| 05 | `R/05_scenario_metabolic_counterfactual.R` | Four metabolic counterfactual scenarios (natural / halt / 10% reduction / 20% reduction) on ADOD attributable DALYs; logit-extrapolated PAF capped at 2× the 2023 value | `scenario_results_ADOD_metabolic_R.csv` | **Figure 7, Table S3; Results §5; Supp Methods §5** |
-| 06 | `R/06_sensitivity_fitwindow.R` | Sensitivity of 2050 projections to alternative fit windows (1990–2023 main, 2009–2023, 2014–2023) and an ageing-only counterfactual | `sensitivity_fitwindow_results.csv` | **Figure S8; Supp Methods §7.1, §7.2** |
-| 07 | `R/07_sensitivity_paf_cap.R` | Sensitivity of 2050 attributable DALYs to the natural-scenario PAF cap (1.5×, 2× main, 3×, no cap) | `sensitivity_paf_cap_results.csv` | **Figure S9; Supp Methods §7.3** |
-| 08 | `R/08_validation_rmse.R` | Out-of-sample internal validation: fit on 1990–2013, predict 2014–2023, summarise per-series RMSE and median bias | `validation_results.csv` | **Figure S10; Supp Methods §7.4** |
-| 09 | `R/09_bapc_cross_validation.R` | Bayesian age–period–cohort cross-check via INLA classic mode; used as a medium-term (2035) point-estimate check on the proportional-change projection (configurable via `BAPC_NPREDICT` environment variable) | `bapc_prevalence_<year>_<tag>.csv` | **Figure S7; Supp Methods §6** |
+`R/05_scenario_metabolic_counterfactual.R` linearly moves each age-specific PAF from its 2023 value to 90% or 80% of that 2023 value in 2050. These scenarios are **not** defined as 10% or 20% reductions from the 2050 natural-trend PAF.
 
-All deterministic numerical results are bit-for-bit reproducible. Monte Carlo quantiles (95% UI bounds in 04 and 05) differ at the third or fourth decimal place between independent runs because R uses a different random-number generator from NumPy. Increasing `NS` in 04/05 from 1000 to 10000 tightens this Monte Carlo noise to <0.3% but does not affect any reported finding.
+See `ANALYSIS_DEFINITIONS.md` for the complete equations.
 
----
+## Script inventory
 
-## 4. Reproducibility
+| Script | Main purpose | Current manuscript linkage |
+|---|---|---|
+| `R/01_decomposition_3factor.R` | Symmetric three-driver Das Gupta decomposition of changes in absolute burden | Historical decomposition; Figure 3 |
+| `R/02_decomposition_4factor_exact_shapley.R` | Exact four-factor Shapley decomposition averaged over all 24 factor orderings | Risk-attributable decomposition; Figure 5 |
+| `archive/02_decomposition_4factor_legacy.R.txt` | Earlier four-factor source retained as non-executable provenance | Archived only; not the authoritative Figure 5 implementation |
+| `R/03_eapc.R` | EAPC estimation for annual ASR and PAF series | Segmented/historical risk trends |
+| `R/04_proportional_change_projection.R` | Explicit Method 3 input and 1990–2023 anchored total-rate projection | Figure 6 and main projection results |
+| `R/05_scenario_metabolic_counterfactual.R` | Complete modules 5.1–5.4 and independent assertions | Figures 7–8 and Table S3: threshold, later-start, equal-target, cumulative contrasts |
+| `R/core/*.R` | Authoritative numerical core and validator | Called by 04/05; no private fallback |
+| `scripts/build_inputs.py` | Explicit raw-data reconstruction, schemas and source hashes | Method 3 input |
+| `scripts/check_inputs.py` | Verify builder provenance and every emitted input hash | Run before 04/05 |
+| `scripts/reconcile_baselines.py` | Same-input baseline comparison and diagnostic contrasts | Supplementary Methods |
+| `R/06_sensitivity_fitwindow.R` | Alternative projection fit windows and flat-rate comparison | Structural sensitivity analysis |
+| `R/07_sensitivity_paf_cap.R` | Natural-trend PAF-cap sensitivity | PAF-model sensitivity |
+| `R/08_validation_rmse.R` | 2014–2023 out-of-sample RMSE and bias evaluation | Internal projection evaluation |
+| `R/09_bapc_cross_validation.R` | BAPC medium-term point-estimate cross-check | Alternative-model cross-check |
 
-**Tested environment** (see `sessionInfo.txt`)
-- R 4.6.0 (Windows 11; equivalent on macOS / Linux)
-- `dplyr` 1.2.1, `tidyr` 1.3.2, `ggplot2` 4.0.3, `ggtext` 0.1.2, `data.table` 1.18.4
-- `INLA` 26.5.21, `BAPC` 0.0.36 (for script 09)
+The integrated manuscript figures also use deterministic assembly scripts from the authors' analysis workspace. This repository should therefore be described as the public code snapshot for the principal numerical analyses, not as a byte-for-byte build system for every formatted figure or document.
 
-**Random seeds.** Scripts 04 and 05 call `set.seed(42)` once before the main loop, so the Monte Carlo draws are reproducible *within* the R implementation.
+## Reproducibility and interpretation
 
-**Closure / sanity checks.** Scripts 01 and 02 print the maximum closure error of the Das Gupta identity; both should be < 1 × 10⁻⁶ (machine precision). Scripts 03 and 04 print the regression summaries and median 2050 values for spot-checking against the manuscript.
+- Scripts 01 and 02 print closure diagnostics; closure errors should be near machine precision.
+- Scripts that use Monte Carlo simulation set an explicit random seed. Small software- or RNG-version differences may affect interval endpoints beyond the reported precision.
+- GBD uncertainty intervals, regression confidence intervals, and conditional model-based simulation intervals are distinct quantities and should not be relabelled interchangeably.
+- PAF paths are modelled population-level counterfactuals, not named intervention effects or causal policy estimates.
 
----
+## Data access
 
-## 5. Citation
+GBD 2023 data are available through the [GBD Results Tool](https://vizhub.healthdata.org/gbd-results/) and [GBD 2023 Sources Tool](https://ghdx.healthdata.org/gbd-2023/sources). World Population Prospects 2024 data are available from the [United Nations Population Division](https://population.un.org/wpp/). Follow `DATA_ACCESS.md` for expected files and directory layout.
 
-If you use this code, please cite the manuscript:
+## Citation and licence
 
-> Wang S, Gao D, Li J, Feng W, Zhang M, Wu B, Lu G, Cai H, Lv Z.
-> Projecting and averting China's neurological-disorder burden to 2050:
-> a counterfactual scenario analysis of metabolic risk control from GBD 2023.
-> 2026 (manuscript in submission). DOI: [to be added at acceptance].
+Citation metadata are provided in `CITATION.cff`. The current local version is the manuscript submission snapshot `submission-2026-10-20`, supplied as Supplementary Code with a file-level SHA-256 manifest. This identifier is not a public Git tag or a Zenodo DOI. The public repository's earlier `v1.0` release does not identify the current projection/threshold/start-year/cumulative implementation. Journal, public release tag and permanent archive details should be added only after they exist. Code is distributed under the MIT License.
 
-A permanent code archive with a Zenodo DOI will be issued at acceptance and added here.
-
-Machine-readable citation metadata is provided in `CITATION.cff`; GitHub renders a "Cite this repository" button in the sidebar that exports BibTeX or APA.
-
----
-
-## 6. License
-
-This code is released under the MIT License (see `LICENSE`).
-
----
-
-## 7. Contact
-
-Questions about the analyses should be directed to the corresponding author of the manuscript:
+## Contact
 
 **Zhongwei Lv, MD**
-Department of Nuclear Medicine, Shanghai Tenth People's Hospital
-School of Medicine, Tongji University
+
+Department of Nuclear Medicine, Shanghai Tenth People's Hospital, School of Medicine, Tongji University
+
 Email: lvzwjs2020@163.com
 
-For technical issues running this code, please open an [issue](../../issues) on this GitHub repository.
+## Independent natural baselines
+
+The main model projects total rates from 1990–2023 slopes anchored to observed 2023 rates. The PAF model reconstructs ADOD DALYs for ages 40+ from separately fitted 2000–2023 risk-deleted rates and logit PAFs, without anchoring its fitted level to the observed 2023 value. Both use the same Method 3 population. Their 2050 simulation medians are 36.764 and 34.452 million DALYs. This is a model-definition contrast, not an intervention effect. Scenario differences use the PAF model's own natural branch only.
+
+On Windows, an inherited Linux locale such as C.UTF-8 can prevent R from reading UTF-8 source files. Use an available Windows UTF-8 locale (tested: English_United States.utf8) for LANG/LC_ALL before running. Do not substitute old inputs to work around an encoding error.
